@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 text-center">
+        <h1 class="display-4">📧 Сервис управления рассылками</h1>
+        <p class="lead">Создавайте и управляйте email-рассылками для ваших клиентов</p>
+        <hr>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Всего рассылок</h5>
+                <h2 class="display-4">{{ total_mailings }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Активных рассылок</h5>
+                <h2 class="display-4">{{ active_mailings }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Всего получателей</h5>
+                <h2 class="display-4">{{ total_recipients }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if user.is_authenticated %}
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h3>📊 Ваша статистика</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <p><strong>Ваших рассылок:</strong> {{ user_total_mailings }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Успешных отправок:</strong> {{ successful_attempts }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Ошибок отправки:</strong> {{ failed_attempts }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <a href="{% url 'mailing:mailing_create' %}" class="btn btn-success btn-lg">Создать новую рассылку</a>
+    </div>
+</div>
+{% endblock %}
