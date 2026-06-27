@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Детали рассылки #{{ mailing.id }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h1>Рассылка #{{ mailing.id }}</h1>
+        <p><strong>Тема:</strong> {{ mailing.message.subject }}</p>
+        <p><strong>Статус:</strong>
+            {% if mailing.status == 'created' %}
+                <span class="badge bg-secondary">Создана</span>
+            {% elif mailing.status == 'launched' %}
+                <span class="badge bg-success">Запущена</span>
+            {% else %}
+                <span class="badge bg-danger">Завершена</span>
+            {% endif %}
+        </p>
+        <p><strong>Начало:</strong> {{ mailing.start_time|date:"d.m.Y H:i" }}</p>
+        <p><strong>Окончание:</strong> {{ mailing.end_time|date:"d.m.Y H:i" }}</p>
+        <p><strong>Активна:</strong> {{ mailing.is_active|yesno:"Да,Нет" }}</p>
+        
+        <h3>Получатели:</h3>
+        <ul>
+            {% for recipient in mailing.recipients.all %}
+            <li>{{ recipient.full_name }} ({{ recipient.email }})</li>
+            {% empty %}
+            <li>Нет получателей</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{% url 'mailing:mailing_list' %}" class="btn btn-secondary">← Назад</a>
+
+            {% if mailing.is_active_now and mailing.is_active %}
+                <form method="post" action="{% url 'mailing:send_mailing' mailing.pk %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success">🚀 Отправить сейчас</button>
+                </form>
+            {% else %}
+                <button class="btn btn-secondary" disabled>
+                    🚀 Отправка недоступна
+                </button>
+            {% endif %}
+
+            <a href="{% url 'mailing:mailing_update' mailing.pk %}" class="btn btn-warning">✏️ Редактировать</a>
+            <a href="{% url 'mailing:mailing_delete' mailing.pk %}" class="btn btn-danger">🗑️ Удалить</a>
+        </div>
+    </div>
+</div>
+
+{% if attempts %}
+<div class="row mt-4">
+    <div class="col-md-12">
+        <h3>📊 Попытки отправки</h3>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Получатель</th>
+                    <th>Время</th>
+                    <th>Статус</th>
+                    <th>Ответ</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for attempt in attempts %}
+                <tr>
+                    <td>{{ attempt.recipient.full_name }}</td>
+                    <td>{{ attempt.attempt_time|date:"d.m.Y H:i:s" }}</td>
+                    <td>
+                        {% if attempt.status == 'success' %}
+                            <span class="badge bg-success">Успешно</span>
+                        {% else %}
+                            <span class="badge bg-danger">Ошибка</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ attempt.server_response|default:"-" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

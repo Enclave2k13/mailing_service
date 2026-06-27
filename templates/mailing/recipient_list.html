@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Список получателей{% endblock %}
+
+{% block content %}
+<h1>Получатели</h1>
+<ul>
+{% for recipient in recipients %}
+    <li>{{ recipient.full_name }} - {{ recipient.email }}</li>
+{% empty %}
+    <li>Нет получателей</li>
+{% endfor %}
+</ul>
+<a href="{% url 'mailing:recipient_create' %}">+ Добавить</a>
+{% endblock %}
